@@ -14,12 +14,9 @@ from tidy_downloads import tidy_downloads
 
 console = Console()
 
-BANNER = (
-    "[cyan]  _  _ ____ _  _ _  _    ____ ____ ____ ____ [/cyan]\n"
-    "[cyan]  |\\ | |___  \\/  |  |    |___ |___ |__/  |  | [/cyan]\n"
-    "[magenta]  | \\| |___ _/\\_ |__|    |    |___ |  \\  |__| [/magenta]\n"
-    "[magenta]  ------------------------------------------- [/magenta]"
-)
+BANNER = """[bold cyan]█▄░█ █▀▀ ▀▄▀ █░█ █▀   ▀█ █▀▀ █▀█ █▀█
+█░▀█ ██▄ █░█ █▄█ ▄█   █▄ ██▄ █▀▄ █▄█[/bold cyan]
+[bold magenta]  === NEXUS ZERO : CONTROL CENTER ===[/bold magenta]"""
 
 def get_realtime_status():
     """Mengambil status real-time waktu, baterai, dan Wi-Fi."""
@@ -61,7 +58,6 @@ def get_realtime_status():
 def print_header():
     """Menampilkan banner ASCII cyan-ungu dan panel status real-time."""
     console.print(BANNER, justify="center")
-    console.print("[bold magenta]=== NEXUS ZERO : ULTIMATE ANDROID AUTOMATION & UTILS ===[/bold magenta]", justify="center")
     console.print()
     
     current_time, batt, wifi = get_realtime_status()
