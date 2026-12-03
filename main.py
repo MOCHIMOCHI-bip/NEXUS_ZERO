@@ -15,9 +15,10 @@ from tidy_downloads import tidy_downloads
 console = Console()
 
 BANNER = (
-    "[cyan] _  _ ____ _  _ _  _ ____    ____ ____ ____ ____ [/cyan]\n"
-    "[cyan] |\\ | |___  \\/  |  | [__    [/cyan][magenta]|___ |___ |__/  |  | [/magenta]\n"
-    "[magenta] | \\| |___ _/\\_ |__| ___]    |    |___ |  \\  |__| [/magenta]"
+    "[cyan]  _  _ ____ _  _ _  _    ____ ____ ____ ____ [/cyan]\n"
+    "[cyan]  |\\ | |___  \\/  |  |    |___ |___ |__/  |  | [/cyan]\n"
+    "[magenta]  | \\| |___ _/\\_ |__|    |    |___ |  \\  |__| [/magenta]\n"
+    "[magenta]  ------------------------------------------- [/magenta]"
 )
 
 def get_realtime_status():
@@ -27,29 +28,33 @@ def get_realtime_status():
     # Status Baterai
     batt_str = "N/A"
     try:
-        res = subprocess.run(["termux-battery-status"], capture_output=True, text=True, timeout=2)
+        res = subprocess.run(["termux-battery-status"], capture_output=True, text=True, timeout=8)
         if res.returncode == 0:
             data = json.loads(res.stdout)
             pct = data.get('percentage', 'N/A')
-            status = data.get('status', '')
+            status = data.get('status', 'Unknown')
             batt_str = f"{pct}% ({status})"
     except Exception:
         pass
 
     # Status Wi-Fi
-    wifi_str = "Tidak Terhubung / Nonaktif"
+    wifi_str = "Tidak terhubung / Data Seluler"
     try:
         res = subprocess.run(["termux-wifi-connectioninfo"], capture_output=True, text=True, timeout=2)
         if res.returncode == 0:
             data = json.loads(res.stdout)
-            ssid = data.get('ssid')
-            ip = data.get('ip')
-            if ssid and ssid != "<unknown ssid>":
-                wifi_str = f"SSID: {ssid} (IP: {ip})"
+            supplicant_state = data.get('supplicant_state', '')
+            if supplicant_state == 'COMPLETED':
+                ssid = data.get('ssid')
+                ip = data.get('ip')
+                if ssid and ssid != "<unknown ssid>":
+                    wifi_str = f"SSID: {ssid} (IP: {ip})"
+                else:
+                    wifi_str = "Terhubung (SSID tidak diketahui)"
             else:
-                wifi_str = "Terhubung (SSID tidak diketahui)"
+                wifi_str = "Tidak terhubung / Data Seluler"
     except Exception:
-        pass
+        wifi_str = "Tidak terhubung / Data Seluler"
 
     return current_time, batt_str, wifi_str
 
@@ -80,11 +85,11 @@ def main():
         print_header()
         
         console.print(Panel(
-            "[bold cyan][1][/bold cyan] [cyan]Informasi Sistem Lengkap (info_sistem)[/cyan]\n"
-            "[bold cyan][2][/bold cyan] [magenta]Menu Alat Cepat (Senter, Clipboard, TTS)[/magenta]\n"
-            "[bold cyan][3][/bold cyan] [green]Unduh Media Video/Audio (yt-dlp Downloader)[/green]\n"
-            "[bold cyan][4][/bold cyan] [yellow]Scan Perangkat Lokal & Sinyal Wi-Fi[/yellow]\n"
-            "[bold cyan][5][/bold cyan] [cyan]Rapikan Folder Download (Tidy Downloads)[/cyan]\n"
+            "[bold cyan][1][/bold cyan] [cyan]Informasi Sistem[/cyan]\n"
+            "[bold cyan][2][/bold cyan] [magenta]Alat Cepat Perangkat[/magenta]\n"
+            "[bold cyan][3][/bold cyan] [green]Downloader Media (yt-dlp)[/green]\n"
+            "[bold cyan][4][/bold cyan] [yellow]Scan Jaringan & Wi-Fi[/yellow]\n"
+            "[bold cyan][5][/bold cyan] [cyan]Rapikan Folder Download[/cyan]\n"
             "[bold cyan][6][/bold cyan] [magenta]Keluar[/magenta]",
             title="[bold magenta]MENU UTAMA[/bold magenta]",
             border_style="bold magenta",
